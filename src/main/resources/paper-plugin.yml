@@ -1,0 +1,86 @@
+name: uxmEasterEggs
+version: '${version}'
+main: com.uxplima.eggs.bootstrap.EasterEggsPlugin
+loader: com.uxplima.eggs.bootstrap.EasterEggsLoader
+api-version: '26.2'
+authors: ['UXPLIMA']
+description: 'Heads hidden around a map. Find one, click it, take the reward.'
+website: 'https://www.uxplima.com'
+folia-supported: true
+
+dependencies:
+  server:
+    floodgate:
+      load: BEFORE
+      required: false
+    Geyser-Spigot:
+      load: BEFORE
+      required: false
+    PlaceholderAPI:
+      load: BEFORE
+      required: false
+    PlayerPoints:
+      load: BEFORE
+      required: false
+    EcoBits:
+      load: BEFORE
+      required: false
+    Treasury:
+      load: BEFORE
+      required: false
+    Vault:
+      load: BEFORE
+      required: false
+    VaultUnlocked:
+      load: BEFORE
+      required: false
+    mcMMO:
+      load: BEFORE
+      required: false
+
+permissions:
+  uxmeastereggs.language:
+    description: 'Read this plugin in a language of your own.'
+    default: true
+  uxmeastereggs.admin.language:
+    description: Set or clear the language another player reads
+    default: op
+  uxmeastereggs.use:
+    description: 'Open the collection, switch the radar, read the leaderboard.'
+    default: true
+  uxmeastereggs.admin:
+    description: 'The whole admin branch.'
+    default: op
+    children:
+      uxmeastereggs.admin.create: true
+      uxmeastereggs.admin.delete: true
+      uxmeastereggs.admin.reset: true
+      uxmeastereggs.admin.list: true
+      uxmeastereggs.admin.editor: true
+      uxmeastereggs.admin.tp: true
+      uxmeastereggs.admin.reload: true
+      uxmeastereggs.admin.doctor: true
+  uxmeastereggs.admin.create:
+    description: 'Register the block you are looking at as an egg.'
+    default: op
+  uxmeastereggs.admin.delete:
+    description: 'Take an egg off the map, with every find of it.'
+    default: op
+  uxmeastereggs.admin.reset:
+    description: 'Take every find of a player away, and the player off every board.'
+    default: op
+  uxmeastereggs.admin.list:
+    description: 'List the eggs that are placed.'
+    default: op
+  uxmeastereggs.admin.editor:
+    description: 'Open the menu over every egg.'
+    default: op
+  uxmeastereggs.admin.tp:
+    description: 'Teleport to an egg.'
+    default: op
+  uxmeastereggs.admin.reload:
+    description: 'Re-read the configuration and the type files.'
+    default: op
+  uxmeastereggs.admin.doctor:
+    description: 'Ask how this plugin is.'
+    default: op
