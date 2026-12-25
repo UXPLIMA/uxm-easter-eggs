@@ -35,13 +35,14 @@ import com.uxplima.uxmlib.command.annotation.annotations.Permission;
 import com.uxplima.uxmlib.command.annotation.annotations.PlayerOnly;
 import com.uxplima.uxmlib.command.annotation.annotations.Subcommand;
 import com.uxplima.uxmlib.health.HealthCheck;
+import com.uxplima.uxmlib.health.HealthLines;
 import com.uxplima.uxmlib.health.HealthReport;
 import com.uxplima.uxmlib.scheduler.Scheduler;
 import com.uxplima.uxmlib.text.Text;
 import com.uxplima.uxmlib.text.message.Messages;
 import org.jspecify.annotations.Nullable;
 
-@FromConfig(value = AdminCommand.KEY, fallbackName = "uxmeastereggs", description = "Administer the easter eggs")
+@FromConfig(value = AdminCommand.KEY, fallbackName = "uxmeastereggs", description = "Manage the eggs")
 @Permission(Permissions.ADMIN)
 public final class AdminCommand {
 
@@ -95,7 +96,7 @@ public final class AdminCommand {
         this.erase = Objects.requireNonNull(erase, "erase");
     }
 
-    @FromConfig(value = "reset", fallbackName = "reset", description = "Take a player's finds and every board away")
+    @FromConfig(value = "reset", fallbackName = "reset", description = "Reset a player's finds")
     @Permission("uxmeastereggs.admin.reset")
     public void reset(Sender sender, @Arg("player") @SuggestUsing(PlayerNames.KEY) String name) {
         scheduler.async(() -> erase.erase(name)
@@ -139,7 +140,7 @@ public final class AdminCommand {
         report(sender, target, placeEgg.run(EggTypeId.of(type), target));
     }
 
-    @FromConfig(value = "set", fallbackName = "set", description = "Set one piece of one egg")
+    @FromConfig(value = "set", fallbackName = "set", description = "Change one setting of an egg")
     @Permission(Permissions.ADMIN_CREATE)
     public void set(
             Sender sender,
@@ -173,7 +174,7 @@ public final class AdminCommand {
         }
     }
 
-    @FromConfig(value = "show", fallbackName = "show", description = "Print every piece of one egg")
+    @FromConfig(value = "show", fallbackName = "show", description = "Show every setting of an egg")
     @Permission(Permissions.ADMIN_LIST)
     public void show(Sender sender, @Arg("egg") @SuggestUsing(EggIdSuggestions.KEY) String egg) {
         Optional<EggPlacement> named = arguments.resolve(egg);
@@ -195,7 +196,7 @@ public final class AdminCommand {
                         + placement.position().z());
     }
 
-    @FromConfig(value = "delete", fallbackName = "delete", description = "Take an egg off the map")
+    @FromConfig(value = "delete", fallbackName = "delete", description = "Delete an egg")
     @Permission(Permissions.ADMIN_DELETE)
     public void remove(
             Sender sender,
@@ -233,7 +234,7 @@ public final class AdminCommand {
         }
     }
 
-    @FromConfig(value = "list", fallbackName = "list", description = "Print every egg, with its type and its position")
+    @FromConfig(value = "list", fallbackName = "list", description = "List every egg with its type and place")
     @Permission(Permissions.ADMIN_LIST)
     public void list(Sender sender) {
         List<EggPlacement> all = placements.all();
@@ -255,17 +256,14 @@ public final class AdminCommand {
         }
     }
 
-    @FromConfig(
-            value = "editor",
-            fallbackName = "editor",
-            description = "Open the editor, where a click teleports and a shift click removes")
+    @FromConfig(value = "editor", fallbackName = "editor", description = "Open the egg editor")
     @Permission(Permissions.ADMIN_EDITOR)
     @PlayerOnly
     public void editor(Sender sender) {
         editor.open(player(sender));
     }
 
-    @FromConfig(value = "tp", fallbackName = "tp", description = "Stand at an egg")
+    @FromConfig(value = "tp", fallbackName = "tp", description = "Teleport to an egg")
     @Permission(Permissions.ADMIN_TP)
     @PlayerOnly
     @SuppressWarnings("FutureReturnValueIgnored")
@@ -290,7 +288,7 @@ public final class AdminCommand {
                 Text.placeholder("id", named.get().id().shortForm()));
     }
 
-    @FromConfig(value = "reload", fallbackName = "reload", description = "Read the configuration and the content again")
+    @FromConfig(value = "reload", fallbackName = "reload", description = "Reload the config and content files")
     @Permission(Permissions.ADMIN_RELOAD)
     public void reload(Sender sender) {
         long startedAt = System.nanoTime();
@@ -304,7 +302,7 @@ public final class AdminCommand {
         messages.send(sender.bukkit(), Keys.RELOADED, Text.placeholder("ms", String.valueOf(millis)));
     }
 
-    @FromConfig(value = "version", fallbackName = "version", description = "Read the version this server runs")
+    @FromConfig(value = "version", fallbackName = "version", description = "Show the plugin version")
     @Permission(Permissions.ADMIN)
     public void version(Sender sender) {
         messages.send(sender.bukkit(), Keys.VERSION, Text.placeholder("version", version));
@@ -429,10 +427,7 @@ public final class AdminCommand {
                 "a player-only command reached a " + sender.bukkit().getClass());
     }
 
-    @FromConfig(
-            value = "doctor",
-            fallbackName = "doctor",
-            description = "Say how this plugin is, in one line per thing that can be wrong")
+    @FromConfig(value = "doctor", fallbackName = "doctor", description = "Check the plugin and list any problem")
     @Permission(Permissions.ADMIN_DOCTOR)
     public void doctor(Sender sender) {
         messages.send(sender.bukkit(), Keys.DOCTOR_HEADER);
@@ -440,6 +435,7 @@ public final class AdminCommand {
     }
 
     private void say(Sender sender, HealthReport report) {
+        HealthLines lines = new HealthLines(messages, Keys.DOCTOR_CHECKS);
         for (HealthReport.Entry entry : report.entries()) {
             messages.send(
                     sender.bukkit(),
@@ -448,8 +444,8 @@ public final class AdminCommand {
                         case WARN -> Keys.DOCTOR_WARN;
                         case FAIL -> Keys.DOCTOR_FAIL;
                     },
-                    Text.placeholder("check", entry.name()),
-                    Text.placeholder("said", entry.result().message()));
+                    Text.component("check", lines.name(sender.bukkit(), entry)),
+                    Text.component("said", lines.said(sender.bukkit(), entry)));
         }
         messages.send(sender.bukkit(), report.hasFailure() ? Keys.DOCTOR_UNWELL : Keys.DOCTOR_WELL);
     }
